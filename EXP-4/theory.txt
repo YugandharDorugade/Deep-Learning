@@ -1,0 +1,219 @@
+Experiment 4: Anomaly Detection using Autoencoders
+🎯 Aim:
+To detect anomalies (outliers) in data using a Deep Learning Autoencoder model.
+
+
+🔹 1. What is Anomaly Detection?
+Anomaly detection means finding unusual patterns or data points that do not fit the normal behaviour.
+
+💡 Real-world examples:
+Application	Normal	Anomaly
+Credit card transactions	Regular purchases	Fraudulent activity
+Medical diagnosis	Normal ECG reading	Irregular heartbeat
+Manufacturing	Normal sensor readings	Machine failure
+Network traffic	Legitimate data packets	Cyberattack or intrusion
+
+So, anomaly detection = “spot the odd one out” problem.
+
+
+🔹 2. Why Use Deep Learning for Anomaly Detection?
+Traditional ML methods (like SVM or Decision Tree) depend on having both normal and abnormal examples.
+But in real life:
+Abnormal events are rare.
+You may have mostly normal data.
+Deep Learning (especially Autoencoders) can learn the normal pattern automatically and detect when something deviates from it.
+
+
+🔹 3. What is an Autoencoder?
+An Autoencoder is a neural network that tries to copy its input to its output.
+It’s trained only on normal data so that it learns how normal data looks like.
+If you give it an “abnormal” input later → it fails to reconstruct it properly → large reconstruction error → anomaly detected ✅
+
+🧩 Structure of an Autoencoder
+Input → Encoder → Bottleneck → Decoder → Output
+
+Part	Role
+Encoder	Compresses input into smaller features
+Bottleneck / Latent Space	The compact “compressed representation”
+Decoder	Reconstructs input from latent features
+
+The goal: Output ≈ Input (for normal data)
+
+💬 Analogy:
+Think of an Autoencoder as a photo compressor:
+You train it on normal photos → it learns how to compress & decompress them perfectly.
+If you give a weird photo (say, heavily distorted), it can’t reconstruct it properly → that’s an anomaly.
+
+
+🔹 4. Architecture Overview
+Layer			Purpose
+Input			Accepts features from dataset
+Encoder (Dense layers)	Compress data representation
+Bottleneck		Minimum feature representation
+Decoder (Dense layers)	Rebuilds the input
+Output			Reconstructed data
+
+
+🔹 5. How Anomaly Detection Works (Step-by-Step)
+Step	Description
+1	Train autoencoder using only normal data
+2	Model learns to reconstruct normal samples well
+3	For new samples, calculate **reconstruction error =
+4	If error > threshold → mark as anomaly
+5	Else → mark as normal
+
+
+🔹 6. Example with a Simple Dataset
+Suppose we have numeric data of machine temperatures:
+Normal data: 45, 47, 49, 48, 46
+Anomalous: 80
+After training autoencoder on normal data:
+For 47 → reconstruction = 46.8 → small error = normal
+For 80 → reconstruction = 49 → large error = anomaly
+✅ Large reconstruction error = something unusual detected.
+
+
+🔹 7. Common Activation & Loss Functions
+Component	Common Choice			Reason
+Hidden Layers	ReLU				Works well for non-linear data
+Output Layer	Sigmoid / Linear		Depends on data scaling
+Loss Function	Mean Squared Error (MSE)	Measures reconstruction error
+Optimizer	Adam				Efficient and fast
+
+
+🔹 8. Simple Keras Autoencoder Architecture
+from tensorflow.keras.models import Model
+from tensorflow.keras.layers import Input, Dense
+from tensorflow.keras import regularizers
+
+# Input layer
+input_dim = X_train.shape[1]
+input_layer = Input(shape=(input_dim,))
+
+# Encoder
+encoded = Dense(32, activation='relu')(input_layer)
+encoded = Dense(16, activation='relu')(encoded)
+
+# Bottleneck (compressed representation)
+encoded = Dense(8, activation='relu')(encoded)
+
+# Decoder
+decoded = Dense(16, activation='relu')(encoded)
+decoded = Dense(32, activation='relu')(decoded)
+decoded = Dense(input_dim, activation='sigmoid')(decoded)
+
+# Model
+autoencoder = Model(inputs=input_layer, outputs=decoded)
+autoencoder.compile(optimizer='adam', loss='mse')
+
+🧠 Working:
+Train → autoencoder.fit(X_train, X_train, epochs=50)
+Both input and output are same.
+Predict → reconstructions = autoencoder.predict(X_test)
+Compute Error →
+error = np.mean(np.square(X_test - reconstructions), axis=1)
+Detect Anomalies →
+If error > threshold, mark as anomaly.
+
+
+🔹 9. How to Choose Threshold
+You can set a cutoff point based on the reconstruction error of training data.
+Example:
+threshold = np.percentile(train_error, 95)
+→ Anything above the 95th percentile is treated as anomaly.
+
+
+🔹 10. Visualization (Optional but for Viva)
+Plot the reconstruction error for normal vs anomaly samples.
+If you see a clear separation → your model is working well.
+
+
+🔹 11. Common Datasets for Anomaly Detection
+Dataset				Domain
+MNIST				Detecting abnormal digits
+Credit Card Fraud Dataset	Fraud detection
+ECG dataset			Medical anomaly detection
+Network intrusion data		Cybersecurity
+
+
+🔹 12. Advantages of Autoencoders
+✅ Learn features automatically (no manual feature engineering)
+✅ Work well with high-dimensional data
+✅ Can be trained unsupervised (no need for labeled anomalies)
+✅ Flexible architecture (deep or shallow)
+
+🔹 13. Limitations
+❌ Need lots of “normal” data for training
+❌ Sensitive to noise
+❌ Threshold tuning can be tricky
+❌ Hard to explain why a sample is “anomalous”
+
+
+
+-------------------------QNA-------------------------------------
+
+Basic
+
+1. What is an Autoencoder?
+An Autoencoder is a neural network that learns to compress data into a lower dimension and then reconstruct it back.
+It aims to learn efficient data representations without supervision.
+
+2. Why is it used for anomaly detection?
+It learns to reconstruct normal data patterns well.
+Anomalies cause higher reconstruction errors, signaling something unusual.
+
+3. What is the meaning of reconstruction error?
+It’s the difference between the input and the reconstructed output.
+High error indicates that the model couldn’t reproduce the input well.
+
+4. What is the bottleneck layer?
+It’s the smallest layer in the network where data is highly compressed.
+It forces the model to learn the most important features.
+
+5. Why is an Autoencoder unsupervised?
+It doesn’t need labeled data — it learns by reconstructing its own input.
+The training goal is minimizing reconstruction loss, not predicting labels.
+
+Architecture
+
+6. What activation function is used in hidden layers?
+ReLU or Leaky ReLU is commonly used for non-linear feature learning.
+Sigmoid or Tanh may be used for bounded or smooth outputs.
+
+7. What loss function is commonly used?
+Mean Squared Error (MSE) or Mean Absolute Error (MAE).
+They measure how well the model reconstructs input data.
+
+8. What is the difference between encoder and decoder?
+The encoder compresses input into a low-dimensional code.
+The decoder reconstructs the original data from that code.
+
+9. Why should you train only on normal data?
+Because the model must learn what “normal” looks like.
+Then, abnormal inputs yield higher reconstruction errors.
+
+10. What does Dropout or Regularization do in Autoencoders?
+They prevent overfitting and improve generalization.
+This helps the model detect unseen anomalies better.
+
+Practical
+
+11. What optimizer is used here?
+Adam optimizer is most common for stability and speed.
+It adapts learning rates automatically during training.
+
+12. What threshold is used to classify anomalies?
+A threshold is set on reconstruction error (e.g., mean + k×std).
+Values above it are flagged as anomalies.
+
+13. What happens if the threshold is too low?
+Many normal points will be incorrectly marked as anomalies.
+This increases false positives.
+
+14. How can you visualize anomaly detection results?
+Use reconstruction error plots or scatter plots with color-coded anomalies.
+You can also visualize latent space separation.
+
+15. What are some real-world uses of anomaly detection?
+Fraud detection, network intrusion, and equipment failure prediction.
+Also used in healthcare and manufacturing quality control.

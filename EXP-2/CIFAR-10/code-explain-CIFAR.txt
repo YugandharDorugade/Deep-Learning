@@ -1,0 +1,224 @@
+Experiment 2 (Part 2): Feedforward Neural Network on CIFAR-10
+🔹 1. Importing Required Libraries
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Flatten
+from tensorflow.keras.datasets import cifar10
+from tensorflow.keras.utils import to_categorical
+
+💬 Explanation:
+Sequential – Linear stack of layers (input → hidden → output).
+Dense – Fully connected layer (every neuron connected to next layer).
+Flatten – Converts 3D image (32×32×3) into 1D vector (3072 values).
+cifar10 – Built-in dataset of small color images.
+to_categorical – Converts class labels (0–9) into one-hot encoded vectors.
+
+
+🔹 2. Loading the Dataset
+(x_train, y_train), (x_test, y_test) = cifar10.load_data()
+
+💬 Explanation:
+CIFAR-10 = 60,000 color images (32×32×3).
+50,000 training samples
+10,000 testing samples
+Each image has 3 color channels (RGB).
+There are 10 classes, such as:
+0: airplane   1: automobile   2: bird   3: cat
+4: deer       5: dog          6: frog   7: horse
+8: ship       9: truck
+
+
+🔹 3. Data Normalization
+x_train = x_train / 255.0
+x_test = x_test / 255.0
+
+💬 Explanation:
+Pixel intensity values range from 0–255 → scaled to 0–1 range for faster and more stable training.
+✅ Normalization improves convergence and prevents large gradient updates.
+
+
+🔹 4. Flattening the Image Data
+x_train = x_train.reshape((x_train.shape[0], 32*32*3))
+x_test = x_test.reshape((x_test.shape[0], 32*32*3))
+
+💬 Explanation:
+Each image (32×32×3 = 3072 values) → flattened into a 1D vector of 3072 features.
+Before	After
+(50000, 32, 32, 3)	(50000, 3072)
+(10000, 32, 32, 3)	(10000, 3072)
+This allows input to Dense layers (which expect 1D arrays).
+
+
+🔹 5. One-Hot Encoding Labels
+y_train = to_categorical(y_train)
+y_test = to_categorical(y_test)
+
+💬 Explanation:
+Converts numeric labels like 3 → [0,0,0,1,0,0,0,0,0,0]
+Required for multi-class classification using Softmax output.
+
+
+🔹 6. Building the Model
+model = Sequential()
+model.add(Dense(512, activation='relu', input_shape=(3072,)))
+model.add(Dense(256, activation='relu'))
+model.add(Dense(128, activation='relu'))
+model.add(Dense(10, activation='softmax'))
+
+💬 Explanation:
+Layer	Type	Neurons	Activation	Purpose
+1	Dense	512	ReLU	Learn broad image features
+2	Dense	256	ReLU	Learn finer patterns
+3	Dense	128	ReLU	Deep layer for abstractions
+4	Dense	10	Softmax	Output layer → probabilities for 10 classes
+Input shape (3072) = 32×32×3 flattened image.
+ReLU → Helps prevent vanishing gradient problem.
+Softmax → Produces probability distribution (sum = 1).
+💡 Note: Although CNNs are better for images, this FFNN demonstrates dense layer concepts.
+
+
+🔹 7. Compiling the Model
+model.compile(optimizer='sgd', loss='categorical_crossentropy', metrics=['accuracy'])
+
+💬 Explanation:
+Optimizer: SGD (Stochastic Gradient Descent) — adjusts weights gradually.
+Loss: categorical_crossentropy — measures difference between predicted vs true class distributions.
+Metric: accuracy — measures correct predictions.
+
+
+🔹 8. Training the Model
+history = model.fit(x_train, y_train, epochs=20, batch_size=128, validation_split=0.2)
+
+💬 Explanation:
+epochs=20 → Train through dataset 20 times.
+batch_size=128 → Weights updated after each 128 samples.
+validation_split=0.2 → 20% of training data reserved for validation.
+history → Stores metrics (loss, accuracy) for plotting later.
+During training, you’ll see two accuracy columns:
+acc: Training accuracy
+val_acc: Validation accuracy
+
+
+🔹 9. Evaluate Model on Test Data
+test_loss, test_acc = model.evaluate(x_test, y_test)
+print("Test accuracy:", test_acc)
+
+💬 Explanation:
+Evaluates how well the trained model performs on unseen test data.
+CIFAR-10 is more complex → typical accuracy ≈ 45–60% for FNNs.
+CNNs usually perform >85% on same dataset.
+
+
+🔹 10. Plotting Training Curves
+import matplotlib.pyplot as plt
+plt.plot(history.history['accuracy'], label='Train Accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+plt.xlabel('Epochs')
+plt.ylabel('Accuracy')
+plt.legend()
+plt.show()
+
+💬 Explanation:
+Plots accuracy vs epochs.
+Helps visualize training progress and detect overfitting (validation accuracy dropping while training accuracy keeps rising).
+
+
+🔹 11. Classification Report (Optional)
+from sklearn.metrics import classification_report
+y_pred = model.predict(x_test)
+y_pred_classes = y_pred.argmax(axis=1)
+y_true = y_test.argmax(axis=1)
+print(classification_report(y_true, y_pred_classes))
+
+💬 Explanation:
+argmax() → Converts probabilities to class numbers.
+classification_report() → Prints precision, recall, and F1-score for all 10 classes.
+
+🔹 12. Typical Accuracy & Insights
+Dataset	Model Type	Expected Accuracy
+MNIST (grayscale digits)	FNN	~97–98%
+CIFAR-10 (colored images)	FNN	~50–60%
+
+➡️ CIFAR-10 is harder because:
+It’s color (3 channels)
+Contains complex shapes and backgrounds
+FFNN doesn’t handle spatial relationships between pixels (CNNs do)
+
+
+------------------------------QNA----------
+🧠 Dataset
+
+1. What is CIFAR-10?
+A dataset of 60,000 color images in 10 object categories (like airplanes, cars, cats, etc.).
+It’s used for image classification tasks.
+
+2. How many classes are there in CIFAR-10?
+There are 10 classes, each representing a different object type.
+
+3. What is the size and shape of each image?
+Each image is 32×32 pixels with 3 color channels (RGB) → shape (32, 32, 3).
+
+4. How is CIFAR-10 different from MNIST?
+CIFAR-10 has colored and more complex images (real-world objects).
+MNIST has grayscale handwritten digits.
+
+5. Why is normalization important here?
+It scales pixel values (0–255 → 0–1), helping faster convergence and stable training.
+
+🧩 Model
+
+6. Why do we flatten the images before training?
+To convert each 3D image (32×32×3) into a 1D vector for dense layers.
+
+7. What is the total number of input neurons?
+32×32×3 = 3072 input neurons per image.
+
+8. Which activation functions are used and why?
+ReLU in hidden layers for non-linearity and faster training.
+Softmax in the output layer to produce class probabilities.
+
+9. Why do we use Softmax in the output layer?
+It converts raw outputs into probability distributions over all 10 classes.
+
+10. Why is categorical cross-entropy used as loss?
+It measures how far predicted probabilities are from true one-hot labels.
+Ideal for multi-class classification tasks.
+
+⚙️ Training
+
+11. What is an epoch?
+One complete pass of the entire training dataset through the model.
+
+12. What is batch size?
+The number of samples processed before updating model weights once.
+
+13. What does validation_split do?
+It sets aside part of the training data for validation (e.g., 20%).
+Used to monitor performance on unseen data during training.
+
+14. How do you interpret training vs validation accuracy curves?
+If both increase steadily → good learning.
+If training ↑ but validation ↓ → overfitting.
+
+15. What is overfitting?
+When a model performs well on training data but poorly on new/unseen data.
+
+🌐 General
+
+16. Why does this model perform worse than CNNs on CIFAR-10?
+Dense models ignore spatial patterns in images.
+CNNs capture edges, textures, and shapes — essential for vision tasks.
+
+17. What is the role of optimizer (SGD)?
+SGD (Stochastic Gradient Descent) updates weights step-by-step to minimize loss.
+
+18. What are precision, recall, and F1-score?
+Precision: Correct positive predictions / all predicted positives.
+Recall: Correct positive predictions / all actual positives.
+F1-score: Harmonic mean of precision and recall (balance between them).
+
+19. What is the difference between training and testing datasets?
+Training data is used to teach the model.
+Testing data is used to evaluate how well it generalizes.
+
+20. How can you improve model accuracy (e.g., using Dropout or CNN)?
+Add Dropout to reduce overfitting or switch to CNN layers to learn spatial features better.

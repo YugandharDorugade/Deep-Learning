@@ -1,0 +1,343 @@
+Q: What is Deep Learning?
+A: Deep Learning is a subset of Machine Learning that uses multi-layered neural networks to automatically learn complex patterns from data such as images, audio, or text.
+
+Q: Why do we need Deep Learning?
+A: Because it can automatically extract features and handle large, unstructured datasets better than traditional ML algorithms.
+
+Q: What are examples of Deep Learning models?
+A: CNN (for images), RNN (for sequences), Autoencoder (for anomaly detection), and Transformers (for language).
+
+
+EXPERIMENT 1: Study of Deep Learning Packages
+
+(Theory + Viva Prep)
+
+🧩 1. What is Deep Learning?
+
+As we already discussed:
+Deep Learning = subset of Machine Learning that uses Artificial Neural Networks (ANNs) with multiple layers to automatically extract features and learn from data.
+To perform this efficiently, we need special frameworks/libraries — because doing all math manually (matrix multiplications, derivatives, gradient descent, etc.) is impossible by hand.
+
+🧰 2. Why Do We Need DL Packages?
+
+A Deep Learning framework:
+Simplifies neural network building (instead of manually writing math)
+Handles backpropagation, gradient updates, and GPU acceleration
+Lets you focus on the architecture, not raw math
+
+💡 Think of it like this:
+Writing neural network from scratch = cooking from raw ingredients.
+Using a DL library = using a ready kitchen setup (you just decide the recipe).
+
+🧱 3. Main Deep Learning Libraries in Python
+The 4 main frameworks you study in this experiment:
+Library		Developer		Language Base	Key-Use
+TensorFlow	Google			Python, C++	General-purpose deep learning
+Keras		François Chollet	Python		High-level neural network API (easy interface)
+Theano		University of Montreal	Python + C	Early research framework (now discontinued)
+PyTorch		Facebook (Meta)		Python + C++	Flexible, research-friendly, widely used today
+
+
+⚙️ 4. Detailed Overview of Each Library
+🧠 TensorFlow
+Made by: Google Brain Team
+Initial Release: 2015
+Website: https://www.tensorflow.org
+
+✳️ Core Idea:
+TensorFlow stands for Tensor + Flow:
+Tensor: multi-dimensional array (like NumPy array)
+Flow: data moves (flows) through computational graphs
+It uses a dataflow graph — nodes are operations, edges are data (tensors).
+
+✳️ Key Features:
+Supports both CPU & GPU acceleration.
+Has TensorBoard (GUI tool for visualization of training).
+Scalable from mobile to distributed clusters.
+Used in production-grade ML systems (used by Google, PayPal, Intel).
+
+✳️ Popular Datasets & Tools:
+Datasets: MNIST, CIFAR-10, ImageNet
+Pretrained Models: MobileNet, Inception, ResNet
+Tools: TensorFlow Hub, TensorFlow Lite (for mobile), TensorFlow Extended (for deployment)
+
+✳️ Case Studies:
+PayPal uses TensorFlow for fraud detection.
+Intel uses TensorFlow for computer vision in autonomous systems.
+
+💡 Keras
+Made by: François Chollet (Google Engineer)
+Initial Release: 2015
+Website: https://keras.io
+
+✳️ Core Idea:
+Keras is a high-level API that makes building neural networks very easy.
+It actually runs on top of TensorFlow (previously could run on Theano or CNTK too).
+Think of:
+TensorFlow = Engine
+Keras = Dashboard / Interface to use that engine easily.
+
+✳️ Key Features:
+Simple and fast prototyping (few lines of code).
+Uses layers like Sequential(), Dense(), Conv2D(), etc.
+Supports multiple backends (TensorFlow, Theano).
+Has ready modules for:
+KerasTuner (hyperparameter tuning)
+KerasNLP, KerasCV (for NLP & Computer Vision)
+AutoKeras (automated model design)
+Model Optimization Toolkit
+
+✳️ Example:
+from keras.models import Sequential
+from keras.layers import Dense
+
+model = Sequential([
+    Dense(64, activation='relu'),
+    Dense(10, activation='softmax')
+])
+→ Just two lines create a neural network!
+
+🧮 Theano
+Made by: University of Montreal (MILA Lab)
+Initial Release: 2008 (discontinued in 2017)
+Website: http://deeplearning.net/software/theano
+
+✳️ Core Idea:
+Theano was one of the first DL libraries ever.
+It allowed defining, optimizing, and evaluating mathematical expressions involving multi-dimensional arrays.
+It works similar to TensorFlow — uses computational graphs.
+
+✳️ Key Features:
+Optimized for speed using C/CUDA for GPU support.
+Symbolic differentiation (auto-calculates gradients).
+Used heavily for early deep learning research before TensorFlow existed.
+
+✳️ Example:
+import theano.tensor as T
+from theano import function
+
+x = T.dscalar('x')
+y = T.dscalar('y')
+z = x + y
+f = function([x, y], z)
+print(f(5, 7))  # Output: 12
+
+🔥 PyTorch
+
+Made by: Facebook AI Research (FAIR)
+Initial Release: 2016
+Website: https://pytorch.org
+
+✳️ Core Idea:
+
+PyTorch is dynamic, meaning computations happen as you go.
+Unlike TensorFlow’s old “static graph” system (which needed compilation), PyTorch executes line-by-line — easier to debug and experiment.
+
+✳️ Key Features:
+
+Extremely popular in research (especially NLP, AI, Computer Vision).
+Easy to use and understand (Pythonic syntax).
+Supports GPU acceleration with CUDA.
+Great for Transfer Learning (Exp. 6 uses it).
+
+✳️ Example:
+import torch
+x = torch.tensor([[1, 2], [3, 4]])
+print(x * 2)
+
+
+→ Works just like NumPy but runs on GPU!
+
+✳️ Used By:
+Tesla (Autopilot AI)
+Meta (all AI projects)
+OpenAI (for GPT models in earlier stages)
+
+🧮 5. Comparison Table (as per your manual)
+Feature	TensorFlow	Keras	Theano	PyTorch
+Developer	Google	Google (runs on TF)	Univ. of Montreal	Facebook
+Ease of Use	Medium	Very Easy	Difficult	Easy
+Execution Mode	Static Graph	High-level API	Static Graph	Dynamic Graph
+GPU Support	Yes	Yes (via backend)	Yes	Yes
+GUI (Visualization)	TensorBoard	Via TensorFlow	None	TensorBoard via Torch
+Community Support	Very Large	Large	Small	Very Large
+Use Case	Deployment & Production	Prototyping	Research (historical)	Research & Development
+Example Apps	Google Translate, PayPal Fraud Detection	Quick Prototypes	Early Research	Tesla Autopilot, GPT Models
+
+
+
+
+--------QNA
+
+🧠 1. What is TensorFlow?
+TensorFlow is an open-source deep learning framework developed by Google.
+It uses dataflow graphs to represent computations and supports running on CPUs, GPUs, and TPUs.
+It’s mainly used for neural networks, computer vision, NLP, and large-scale ML.
+✅ Example use: Google Translate, image recognition, speech recognition.
+
+
+🧩 2. What is Keras?
+Keras is a high-level neural network API written in Python.
+It runs on top of frameworks like TensorFlow or Theano, and now is officially integrated into TensorFlow (tf.keras).
+It’s designed to be user-friendly, modular, and easy to experiment with — perfect for beginners.
+✅ Think of Keras as: a simple interface for complex deep learning engines.
+
+⚙️ 3. What is Theano?
+Theano is a numerical computation library developed at the University of Montreal.
+It allows you to define, optimize, and evaluate mathematical expressions (especially those with multi-dimensional arrays).
+It was one of the first deep learning frameworks to use GPU acceleration.
+⚠️ Note: Theano is no longer officially developed but still important historically.
+
+
+🔥 4. What is PyTorch?
+PyTorch is an open-source deep learning framework developed by Facebook (Meta).
+It uses dynamic computation graphs, making it more flexible and easier to debug than TensorFlow’s older versions.
+It’s very popular in research and production.
+✅ Example use: ChatGPT, Tesla Autopilot (perception models), NLP models.
+
+
+🎓 5. Which framework is best for beginners?
+Keras (or TensorFlow with Keras) is best for beginners.
+It’s simple, clean, and requires less code.
+Easier to understand and build models quickly.
+If you’re moving toward research, PyTorch is also beginner-friendly now and widely used in academia.
+
+
+🚗 6. Which is used in Tesla Autopilot?
+Tesla Autopilot uses PyTorch for deep learning models.
+Tesla’s AI team (led by Andrej Karpathy) built its perception stack primarily in PyTorch, especially for computer vision and neural network training on car camera data.
+
+
+🔢 7. What is a Tensor?
+A Tensor is a multi-dimensional array, like a generalization of scalars, vectors, and matrices.
+Type	Example	Dimension
+Scalar	5	0D
+Vector	[1, 2, 3]	1D
+Matrix	[[1,2],[3,4]]	2D
+Tensor	[[[1],[2]],[[3],[4]]]	3D or more
+Tensors are the basic data structure in all deep learning frameworks (TensorFlow, PyTorch, Theano).
+
+
+💻 8. Why prefer GPU for Deep Learning (DL)?
+GPUs are preferred because they can process thousands of operations in parallel.
+Neural networks require a lot of matrix multiplications, and GPUs are optimized for parallel math.
+
+
+
+9. Python packages for Machine Learning — which support Deep Learning?
+
+Common Python packages used in ML (broadly) and which are used for deep learning:
+NumPy, SciPy — numerical computing (foundation for arrays, linear algebra).
+pandas — data loading/processing.
+scikit-learn — classic ML (SVMs, random forests, preprocessing). Not for large deep nets but used for pipeline tasks.
+Matplotlib / Seaborn — plotting and visualization.
+TensorFlow — end-to-end deep learning platform (models, deployment, mobile/TPU support). 
+TensorFlow
++1
+Keras — high-level user-friendly neural-net API (now part of tf.keras). 
+keras.io
+PyTorch — dynamic-graph deep learning framework popular in research and production. 
+docs.pytorch.org
++1
+Theano / Aesara / PyTensor — historic symbolic array compiler (influential; forks continue as PyTensor/Aesara), used earlier for DL research. 
+Wikipedia
+MXNet, JAX, CNTK — other frameworks (JAX increasingly popular for research for composable autodiff).
+Extensions / ecosystem: KerasTuner, TensorFlow Hub, TensorFlow Lite, ONNX, PyTorch Lightning, Hugging Face Transformers, etc. 
+keras.io
++1
+
+
+
+-----------TENSORFLOW
+1️⃣ What is TensorFlow?
+TensorFlow is an open-source deep learning and machine learning framework used to build, train, and deploy neural networks.
+
+2️⃣ Who developed TensorFlow and when?
+It was developed by Google Brain Team and released in 2015.
+
+3️⃣ What is the meaning of the term “TensorFlow”?
+“Tensor” means multi-dimensional data array, and “Flow” means computation flowing through a graph.
+
+4️⃣ What is TensorBoard and why is it used?
+TensorBoard is TensorFlow’s visualization tool used to monitor training metrics, graphs, and performance.
+
+5️⃣ What are tensors, operations, and graphs in TensorFlow?
+Tensors are data, operations are math computations, and graphs represent how operations connect and flow.
+
+6️⃣ Explain how TensorFlow performs automatic differentiation.
+TensorFlow tracks operations on tensors and uses backpropagation to automatically compute gradients.
+
+7️⃣ Mention any two companies that use TensorFlow and their use cases.
+Google – for image search and voice recognition.
+Airbnb – for automatic photo classification and feature detection.
+
+8️⃣ What are TensorFlow Hub and TensorFlow Lite used for?
+TensorFlow Hub – share and reuse pretrained models.
+TensorFlow Lite – run models on mobile and edge devices.
+
+9️⃣ What type of applications are best suited for TensorFlow?
+Large-scale deep learning applications like image recognition, NLP, speech processing, and recommendation systems.
+
+-------------KERAS
+1️⃣ What is Keras and who developed it?
+Keras is an open-source deep learning library developed by François Chollet in 2015.
+
+2️⃣ Why is Keras called a high-level API?
+Because it provides an easy, user-friendly interface to build and train neural networks without handling low-level code.
+
+3️⃣ On top of which frameworks can Keras run?
+Keras can run on TensorFlow, and earlier also supported Theano and CNTK backends.
+
+4️⃣ Explain the Keras ecosystem (KerasTuner, KerasNLP, KerasCV, AutoKeras, Model Optimization).
+KerasTuner – for hyperparameter tuning.
+KerasNLP – tools and models for natural language processing.
+KerasCV – tools and models for computer vision.
+AutoKeras – automated machine learning model builder.
+Model Optimization – makes models smaller and faster (quantization, pruning).
+
+5️⃣ What are Sequential and Functional APIs in Keras?
+Sequential API – for simple, linear layer-by-layer models.
+Functional API – for complex models with branches, shared layers, or multiple inputs/outputs.
+
+6️⃣ What is the use of the fit() function in Keras?
+fit() is used to train the model on data by running forward and backward passes for multiple epochs.
+
+7️⃣ What are epochs and batch size in training a model?
+Epoch – one full pass through the entire dataset.
+Batch size – number of samples processed before the model updates its weights.
+
+8️⃣ Which optimizer is commonly used in Keras?
+Adam optimizer is the most commonly used because it adapts learning rates automatically.
+
+9️⃣ What is parameter tuning in Keras?
+Parameter tuning means finding the best hyperparameters (like learning rate, layers, units, dropout) to improve model performance.
+
+-------------THEANO
+1️⃣ What is Theano and who developed it?
+Theano is a numerical computation and deep learning library developed by the Montreal Institute for Learning Algorithms (MILA) at the University of Montreal.
+
+2️⃣ What is symbolic computation in Theano?
+Symbolic computation means defining mathematical expressions using symbols (like x, y) that Theano later compiles into efficient machine code for execution.
+
+3️⃣ Why is Theano no longer used in modern Deep Learning?
+Because newer frameworks like TensorFlow and PyTorch are faster, easier to use, and offer better support and features; Theano’s official development stopped in 2017.
+
+4️⃣ Explain the Theano test program for adding two numbers.
+import theano.tensor as T
+from theano import function
+x = T.dscalar('x')
+y = T.dscalar('y')
+z = x + y
+f = function([x, y], z)
+print(f(5, 7))  # Output: 12
+➡️ It defines symbolic variables x and y, compiles them into a function f, and adds two numbers.
+
+5️⃣ What are the advantages Theano provided in early deep learning research?
+Automatic differentiation
+GPU acceleration
+Symbolic graph optimization
+Foundation for later frameworks like TensorFlow and Keras
+
+6️⃣ What is the relationship between Theano and Keras?
+Keras originally used Theano as one of its backends to run models before TensorFlow became the default backend.
+

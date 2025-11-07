@@ -1,0 +1,158 @@
+Experiment 6 – Object Detection using Transfer Learning
+🎯 Aim:
+
+To implement object detection / image classification using Transfer Learning with a pre-trained CNN model such as VGG16, ResNet50, or MobileNet.
+
+
+🔹 1. What is Transfer Learning?
+Transfer Learning means taking a model that’s already trained on a large dataset (like ImageNet) and reusing it for a new, smaller problem.
+
+💡 Simple idea:
+Instead of training from scratch (which takes days), we start with a ready-trained model and fine-tune it for our own dataset.
+
+🧩 Example:
+Imagine you trained a model to recognize 1,000 everyday objects (cars, cats, trees).
+Now you want it to recognize medical X-ray images.
+✅ Instead of training again from zero, you keep the learned features (edges, patterns) and just retrain the last layer for your new classes.
+
+
+🔹 2. Why Use Transfer Learning?
+Without Transfer Learning	With Transfer Learning
+Needs millions of images	Works with smaller dataset
+Takes long training time	Much faster
+Needs powerful GPU	Can train on normal machine
+Accuracy starts low	Starts high due to pre-learned features
+
+
+🔹 3. Common Pretrained Models
+Model	Key Features	Dataset Trained On
+VGG16	Simple 16-layer CNN, easy to fine-tune	ImageNet (1M images, 1000 classes)
+ResNet50	Uses skip connections (residuals)	ImageNet
+MobileNet	Lightweight, fast for mobile	ImageNet
+InceptionV3	Efficient multi-scale feature extraction	ImageNet
+
+
+🔹 4. Architecture of Transfer Learning (Concept)
+Typical workflow:
+Pre-trained CNN (Feature Extractor)
+↓
+Remove Top (Output) Layer
+↓
+Add New Dense Layers (for your dataset)
+↓
+Train Only the New Layers (optionally fine-tune base)
+↓
+Predict on new images
+
+⚙️ Step-by-step overview:
+Import pre-trained model (e.g., VGG16 without top layers).
+Freeze base layers so they don’t retrain.
+Add custom layers for your dataset (like Dense(128) + Dense(classes, softmax)).
+Compile and train only the top layers.
+Evaluate the model on test images.
+
+
+🔹 5. Example Dataset
+You can use:
+CIFAR-10 (10 classes, 32×32)
+Cats vs Dogs (2 classes)
+Custom small dataset (flowers, fruits, etc.)
+For lab, CIFAR-10 or Cats-vs-Dogs is usually preferred.
+
+
+🔹 6. Example Code (Using VGG16 + CIFAR-10)
+from tensorflow.keras.applications import VGG16
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Flatten
+from tensorflow.keras.datasets import cifar10
+from tensorflow.keras.utils import to_categorical
+from tensorflow.keras.optimizers import Adam
+
+# Step 1: Load dataset
+(x_train, y_train), (x_test, y_test) = cifar10.load_data()
+x_train, x_test = x_train/255.0, x_test/255.0
+y_train, y_test = to_categorical(y_train), to_categorical(y_test)
+
+# Step 2: Load pre-trained VGG16 model without top layer
+base_model = VGG16(weights='imagenet', include_top=False, input_shape=(32,32,3))
+
+# Step 3: Freeze base model layers
+for layer in base_model.layers:
+    layer.trainable = False
+
+# Step 4: Build final model
+model = Sequential([
+    base_model,
+    Flatten(),
+    Dense(256, activation='relu'),
+    Dense(10, activation='softmax')  # 10 classes in CIFAR-10
+])
+
+# Step 5: Compile
+model.compile(optimizer=Adam(), loss='categorical_crossentropy', metrics=['accuracy'])
+
+# Step 6: Train
+model.fit(x_train, y_train, epochs=5, batch_size=64, validation_data=(x_test, y_test))
+
+# Step 7: Evaluate
+loss, acc = model.evaluate(x_test, y_test)
+print(f"Test Accuracy: {acc:.4f}")
+
+
+🔹 7. Explanation of Key Parts
+Step	Purpose
+include_top=False	Removes the original classification layer
+weights='imagenet'	Loads pre-trained weights
+Freeze layers		Keep learned features from ImageNet
+Add new Dense layers	Adapt model to your dataset
+Compile & train		Learn classification for new classes
+
+
+🔹 8. Feature Extraction vs Fine-Tuning
+Mode			What You Do				Used When
+Feature Extraction	Freeze all pre-trained layers		Small dataset
+Fine-Tuning		Unfreeze last few layers to retrain	Large dataset or similar domain
+
+
+🔹 9. Expected Results
+Metric			Expected Range
+Training Accuracy	85–95%
+Validation Accuracy	80–90%
+Test Accuracy		80–88%
+✅ High accuracy even with few epochs — because the base CNN already knows basic image features.
+
+
+🔹 10. Advantages of Transfer Learning
+✅ Faster training
+✅ Requires fewer images
+✅ Better accuracy
+✅ Reuses powerful pre-trained models
+✅ Works well even without GPU training
+
+
+🔹 11. Limitations
+❌ Might not perform well if new data is too different from original dataset
+❌ Some layers might still need fine-tuning
+❌ Pre-trained models are large (memory-heavy)
+
+
+🔹 12. Real-World Applications
+Face recognition
+Medical image analysis (tumor detection)
+Object detection (autonomous cars, CCTV)
+Industrial defect detection
+Wildlife / plant species classification
+
+
+🔹 13. Viva / Oral Questions
+Question						Short Answer
+What is Transfer Learning?				Using a pre-trained model on a new dataset
+Why use it?						To save time, improve accuracy, reduce training data need
+What is VGG16?						A 16-layer CNN model trained on ImageNet
+What does include_top=False mean?			Removes the classifier head of the model
+What is fine-tuning?					Unfreezing some layers for retraining
+What does freezing layers mean?				Prevents updating their weights during training
+Which optimizer is used?				Adam or SGD
+Which dataset did you use?				CIFAR-10 / Custom image dataset
+What is the advantage of CNN-based transfer learning?	Better feature extraction for vision tasks
+How does it differ from training from scratch?		Faster and more accurate with less data

@@ -1,0 +1,147 @@
+Experiment 5 – Continuous Bag of Words (CBOW) using Word2Vec
+🔹 Step 1: Import Required Libraries
+from gensim.models import Word2Vec
+from nltk.tokenize import word_tokenize
+import nltk
+nltk.download('punkt')
+
+💬 Explanation:
+gensim.models.Word2Vec → library for building Word2Vec models (CBOW or Skip-Gram).
+nltk.tokenize.word_tokenize → splits sentences into words (tokens).
+nltk.download('punkt') → downloads the tokenizer model needed by word_tokenize.
+✅ In short: we’re setting up the environment for NLP text processing.
+
+
+🔹 Step 2: Define Your Dataset (Corpus)
+sentences = [
+    "Artificial intelligence is the future",
+    "Machine learning is a part of artificial intelligence",
+    "Deep learning models are powerful",
+    "Natural language processing is a branch of artificial intelligence",
+    "AI will transform the world"
+]
+
+💬 Explanation:
+This is your training corpus (a small list of sentences).
+Each sentence provides context for words so the model can learn relationships.
+These are simple examples related to AI and ML — enough for a small demo.
+
+
+🔹 Step 3: Tokenize the Sentences
+tokenized_sentences = [word_tokenize(sentence.lower()) for sentence in sentences]
+print(tokenized_sentences)
+
+💬 Explanation:
+Converts each sentence to lowercase and splits into individual words.
+Result will look like:
+[
+  ['artificial', 'intelligence', 'is', 'the', 'future'],
+  ['machine', 'learning', 'is', 'a', 'part', 'of', 'artificial', 'intelligence'],
+  ['deep', 'learning', 'models', 'are', 'powerful'],
+  ['natural', 'language', 'processing', 'is', 'a', 'branch', 'of', 'artificial', 'intelligence'],
+  ['ai', 'will', 'transform', 'the', 'world']
+]
+✅ Tokenization is essential so that Word2Vec can read words individually.
+
+
+🔹 Step 4: Train the CBOW Model
+model = Word2Vec(sentences=tokenized_sentences,
+                 vector_size=50,
+                 window=2,
+                 min_count=1,
+                 sg=0)
+
+💬 Explanation of Parameters:
+Parameter	Meaning
+sentences	tokenized list of sentences
+vector_size=50	each word represented by a 50-dimensional vector
+window=2	context window size = 2 words on each side
+min_count=1	include all words (even if rare)
+sg=0		CBOW model (if sg=1, it becomes Skip-Gram)
+✅ So this line trains a CBOW model that predicts each word using its surrounding 2 words.
+
+
+🔹 Step 5: Check the Vocabulary
+print("Vocabulary:", model.wv.index_to_key)
+
+💬 Explanation:
+Displays all words the model has learned embeddings for.
+Output might look like:
+['artificial', 'intelligence', 'is', 'the', 'learning', 'machine', 'deep', 'models', 'are', 'powerful', 'natural', ...]
+✅ It confirms that all unique words in your dataset are part of the model’s vocabulary.
+
+
+🔹 Step 6: Explore Word Embeddings
+print("Vector for 'intelligence':\n", model.wv['intelligence'])
+
+💬 Explanation:
+Displays the embedding vector for the word "intelligence".
+Output → 50 numbers (each representing a learned feature about the word):
+[0.012, -0.034, 0.056, ... , -0.021]
+
+💡 These numbers capture semantic meaning — words used in similar contexts will have similar vectors.
+
+
+🔹 Step 7: Find Similar Words
+print(model.wv.most_similar('intelligence'))
+
+💬 Explanation:
+Finds the top similar words (based on cosine similarity).
+Expected output (approximate example):
+[('artificial', 0.92), ('learning', 0.78), ('processing', 0.71)]
+
+✅ Higher similarity score (closer to 1.0) means words appear in similar contexts.
+
+
+🔹 Step 8: Save and Reload the Model (Optional)
+model.save("cbow_model.model")
+loaded_model = Word2Vec.load("cbow_model.model")
+
+💬 Explanation:
+Saves the trained model for future use.
+Reloads it easily without retraining — useful for real NLP applications.
+
+
+🔹 Step 9: (Optional) Visualize Word Relationships
+If you add:
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+words = list(model.wv.index_to_key)
+vectors = model.wv[words]
+
+pca = PCA(n_components=2)
+x = pca.fit_transform(vectors)
+
+plt.scatter(x[:,0], x[:,1])
+for i, word in enumerate(words):
+    plt.annotate(word, xy=(x[i,0], x[i,1]))
+plt.show()
+
+💬 Explanation:
+PCA reduces 50D vectors → 2D space for visualization.
+Words with similar meanings appear closer on the plot.
+🎯 What the Model Learned
+Words like artificial, intelligence, learning, processing → appear close together.
+Words like world or future might form a separate cluster.
+✅ So CBOW successfully captured semantic similarity based purely on context.
+
+📊 Typical Output Summary
+Word		Most Similar Words (example)
+"intelligence"	[('artificial', 0.92), ('learning', 0.81)]
+"learning"	[('machine', 0.87), ('deep', 0.84)]
+"artificial"	[('intelligence', 0.92), ('processing', 0.79)]
+
+
+
+
+-----------------------------QNA-----------------------------------------
+Question				Short Answer
+What is Word2Vec?			A model that represents words as numeric vectors based on meaning.
+What are the two types of Word2Vec?	CBOW and Skip-Gram.
+What does CBOW do?			Predicts the target word from surrounding context words.
+What does sg=0 mean?			It selects the CBOW model (instead of Skip-Gram).
+What is the purpose of window?		Defines how many words on each side are considered as context.
+What is vector_size?			The length of each word’s numeric vector.
+How are similar words detected?		Using cosine similarity between their vectors.
+Why do we use word embeddings?		To capture word meaning and relationships numerically.

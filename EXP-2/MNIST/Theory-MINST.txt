@@ -1,0 +1,179 @@
+Experiment 2: Feedforward Neural Network (FFNN)
+📌 Aim:
+
+Implement a Feedforward Neural Network using Keras and TensorFlow — train it on MNIST or CIFAR-10 dataset, evaluate accuracy, and plot loss/accuracy graphs.
+
+🔹 1. What is a Feedforward Neural Network?
+A Feedforward Neural Network (FNN) is the simplest type of Artificial Neural Network (ANN).
+It’s called feedforward because information moves in one direction only — from input → hidden → output — without looping back.
+It does classification or regression by learning patterns from input data.
+
+🧱 Example Analogy:
+Think of a student answering a question:
+Input: question (data)
+Hidden layer: student’s brain processing it (pattern recognition)
+Output: answer (prediction)
+The brain adjusts its “connections” (weights) over time to improve — just like training in an NN.
+
+🔹 2. Structure of a Feedforward Neural Network
+Input Layer → Hidden Layer(s) → Output Layer
+Example for digit recognition (MNIST dataset):
+Input: 784 values (28×28 pixels)
+Hidden: 128 neurons (activation: ReLU)
+Output: 10 neurons (for digits 0–9, activation: Softmax)
+
+🔹 3. How Does It Work?
+Step 1: Feedforward
+Each neuron takes input → multiplies by weight → adds bias → applies activation → sends to next layer.
+Mathematically:
+z = w1*x1 + w2*x2 + b
+output = activation(z)
+Step 2: Loss Calculation
+Compare predicted output vs true label using a loss function (e.g. cross-entropy loss).
+Step 3: Backpropagation
+Adjust weights to reduce loss using optimizer (e.g. SGD or Adam).
+This repeats for many epochs (passes through dataset).
+
+🔹 4. Components of a Feedforward Neural Network
+Component			Description
+Input Layer			Takes features (e.g., pixel values)
+Hidden Layers			Learn internal patterns via weights and biases
+Output Layer			Gives final prediction (e.g., digit 0–9)
+Weights & Biases		Adjustable parameters that control neuron strength
+Activation Function		Converts raw output to meaningful signal
+Loss Function			Measures how wrong the model is
+Optimizer			Adjusts weights to reduce loss
+Epochs				Number of times model sees entire dataset
+
+🔹 5. Activation Functions (Important for Viva)
+Function	Formula / Behavior					Use
+Sigmoid		Converts output to 0–1 range				Binary classification
+ReLU 		f(x) = max(0, x)					Hidden layers (fast convergence)
+Softmax		Converts output to probability for multiple classes	Output layer (multi-class)
+
+🔹 6. Loss Functions
+Loss Function			When Used	Meaning
+Mean Squared Error (MSE)	Regression	Measures average squared error
+Cross-Entropy Loss		Classification	Penalizes wrong confident predictions
+Mean Absolute Error (MAE)	Regression	Measures absolute difference
+
+For this experiment (MNIST or CIFAR-10), you use categorical cross-entropy.
+
+🔹 7. Optimizers
+Optimizer	Full Form	Notes
+SGD		Stochastic Gradient Descent	Simple, slower
+Adam		Adaptive Moment Estimation	Faster, most used
+RMSProp		Root Mean Square Propagation	Often used in RNNs
+
+Your manual suggests using SGD for this experiment.
+
+🔹 8. Dataset Overview
+Dataset		Description					Classes
+MNIST		Handwritten digits (28×28 grayscale images)	10 (0–9)
+CIFAR-10	Small color images (32×32)			10 (airplane, car, dog, etc.)
+
+🔹 9. Key Keras/TensorFlow Functions You’ll See in Code
+Function					Use
+Sequential()					Create linear stack of layers
+Dense(units, activation)			Fully connected layer
+model.compile(optimizer, loss, metrics)		Configure training
+model.fit(X, y, epochs, batch_size)		Train model
+model.evaluate(X_test, y_test)			Evaluate model performance
+LabelBinarizer()				Convert labels to one-hot format
+classification_report()				Generate accuracy, precision, recall
+plt.plot()					Plot accuracy and loss curves
+
+🔹 10. Data Flattening and Normalization
+Before training, the image data (e.g. 28×28 pixels) must be flattened into 1D array (784 values) and normalized (scaled between 0–1) for faster training.
+
+🔹 11. Difference: Sigmoid vs Softmax (Asked Often in Viva)
+Feature		Sigmoid			Softmax
+Output Range	0 to 1			0 to 1 (sum = 1)
+Used For	Binary classification	Multi-class classification
+Example		Spam vs Not Spam	Digit 0–9
+
+🔹 12. Meaning of Epochs and Batch Size
+Term		Meaning
+Epoch		One full pass through all training data
+Batch Size	Number of samples processed before updating weights
+Example:	1000 samples, batch size 100 → 10 batches per epoch
+
+🔹 13. Evaluation Metrics (for output plots)
+Metric			Meaning
+Accuracy		% of correct predictions
+Loss			How far predictions are from truth
+Precision, Recall, F1	Performance per class
+
+
+
+✅ Quick Tip to Remember:
+Precision → How right your positives are.
+Recall → How many positives you found.
+F1-score → Balance between them.
+Sigmoid/Tanh → S-shaped activations.
+ReLU → Best for hidden layers.
+Softmax → Best for output layer in multi-class problems.
+
+
+
+---------------------QNA-------------------------
+1️⃣ What are weights and biases?
+Weights are learnable parameters that determine the strength of connections between neurons.
+Biases allow neurons to shift activation functions, helping the model fit data better.
+
+2️⃣ What is backpropagation?
+Backpropagation is the learning algorithm that adjusts weights and biases by calculating gradients of the loss function.
+It minimizes errors using gradient descent after each training step.
+
+3️⃣ What is an activation function?
+An activation function adds non-linearity to the network, enabling it to learn complex patterns.
+Examples: ReLU, Sigmoid, Tanh, Softmax.
+
+4️⃣ What are epochs and batch size?
+Epoch: One complete pass of the entire training dataset through the network.
+Batch size: Number of samples processed before the model updates its weights.
+
+5️⃣ What is overfitting and how can it be reduced?
+Overfitting occurs when a model learns the training data too well and performs poorly on new data.
+It can be reduced using regularization, dropout, early stopping, or more data.
+
+6️⃣ What is Sequential() model in Keras?
+Sequential() is a linear stack of layers, where each layer has exactly one input and one output.
+It’s the simplest way to build feedforward neural networks.
+
+7️⃣ What is the use of Dense() layer?
+Dense() creates a fully connected layer, where every neuron connects to all neurons in the previous layer.
+It’s used for learning complex relationships between inputs and outputs.
+
+8️⃣ What is the purpose of the optimizer in training?
+The optimizer updates weights and biases to minimize the loss function efficiently.
+Examples: SGD, Adam, RMSprop.
+
+9️⃣ What is the role of the loss function?
+The loss function measures how far predictions are from actual values.
+The optimizer minimizes this loss to improve model accuracy.
+
+🔟 Which activation function is used in the output layer of MNIST classification?
+Softmax activation is used in the output layer to convert final outputs into class probabilities for 10 digits (0–9).
+
+11️⃣ Why do we flatten and normalize the dataset before training?
+Flattening: Converts multi-dimensional data (e.g., 28×28 images) into a 1D vector for the neural network.
+Normalization: Scales pixel values (0–255) to a small range (0–1) for faster and stable learning.
+
+12️⃣ What is one-hot encoding and why is it used?
+One-hot encoding converts categorical labels (like digits 0–9) into binary vectors.
+It helps the model treat each class equally during training.
+
+13️⃣ What happens if you increase epochs too much?
+The model may overfit, learning noise and memorizing training data instead of generalizing well to new data.
+
+14️⃣ What is the function of the SGD optimizer?
+SGD (Stochastic Gradient Descent) updates weights using one batch at a time.
+It’s simple and effective for large datasets but may converge slowly.
+
+15️⃣ What does classification_report() from sklearn do?
+It displays a summary of model performance, including precision, recall, F1-score, and support for each class.
+
+16️⃣ How do you decide the number of hidden layers or neurons?
+It depends on the complexity of the problem and dataset size.
+You typically start small and tune experimentally — too few may underfit, too many may overfit.

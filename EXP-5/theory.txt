@@ -1,0 +1,232 @@
+Experiment 5: Continuous Bag of Words (CBOW) Model
+Topic: Word2Vec (Word Embeddings)
+🎯 Aim:
+To implement and study the Continuous Bag of Words (CBOW) model using Word2Vec for text representation.
+
+
+🔹 1. What is Word2Vec?
+Word2Vec is a deep learning model that converts words into numerical vectors (called word embeddings) such that similar words have similar vectors.
+
+💡 Simple meaning:
+Computers can’t understand words — they understand numbers.
+Word2Vec teaches a neural network to represent words as numbers based on their meaning and context.
+
+💬 Example:
+After training Word2Vec:
+king - man + woman ≈ queen
+So the model learns relationships like gender, tense, semantic similarity, etc.
+
+
+🔹 2. Why Do We Need Word Embeddings?
+Earlier, words were represented as:
+cat = [1, 0, 0, 0, 0]
+dog = [0, 1, 0, 0, 0]
+(This is called one-hot encoding.)
+Problems:
+All words are equally distant (no similarity info)
+Large memory waste
+No “meaning” captured
+➡️ Word2Vec solves this by representing words as dense vectors (like [0.12, -0.45, 0.33, ...]) where similar words are close in vector space.
+
+
+🔹 3. Two Main Word2Vec Architectures
+Model	Full Form	Predicts	Input	Output
+CBOW	Continuous Bag of Words	Target word	Context words	Center word
+Skip-Gram	—	Context words	Target word	Surrounding words
+🧠 Key Difference:
+CBOW: Learns to predict a word from its neighbors.
+Skip-Gram: Learns to predict neighbors from a word.
+
+🧩 Example Sentence:
+“The cat sits on the mat”
+Model	Input	Output
+CBOW	[The, sits]	cat
+Skip-Gram	cat	[The, sits]
+
+
+🔹 4. Understanding the Term “Bag of Words”
+“Bag of Words” means we don’t care about the order of context words — only their presence.
+So if your context is ["cat", "on", "the"], the model just uses them as a set (bag) to predict the center word.
+
+
+🔹 5. Architecture of CBOW Model
+A simple neural network with:
+Input layer: context words
+Hidden layer: shared weights → learns embedding
+Output layer: predicts the target word (probability distribution)
+
+🧠 Working Flow:
+Input: Context words (e.g., ["The", "on"])
+Convert each to vector: via lookup in embedding table
+Average them: to get combined context vector
+Predict target word: via Softmax layer
+Backpropagation: adjust word embeddings
+
+
+🔹 6. Example Flow
+Sentence:
+“The cat sits on the mat”
+Context window size = 2
+So:
+Context	Target
+[The, sits]	cat
+[cat, on]	sits
+[sits, the]	on
+The model learns that “cat” often appears near “The” and “sits”, so their vectors become close in the embedding space.
+
+
+🔹 7. CBOW Training Objective
+Mathematically, CBOW maximizes the probability of predicting the correct target word given its surrounding context words.
+
+
+🔹 8. Implementation (Using Gensim Library)
+Below is what your CBOW practical usually looks like 👇
+
+# Step 1: Import libraries
+from gensim.models import Word2Vec
+from nltk.tokenize import word_tokenize
+
+# Step 2: Define sample corpus
+sentences = [
+    "Artificial intelligence is the future",
+    "Machine learning is a part of artificial intelligence",
+    "Deep learning models are powerful"
+]
+
+# Step 3: Tokenize
+tokenized = [word_tokenize(sentence.lower()) for sentence in sentences]
+
+# Step 4: Train CBOW model
+model = Word2Vec(sentences=tokenized, vector_size=50, window=2, sg=0, min_count=1)
+
+# Step 5: Explore embeddings
+print(model.wv.most_similar("intelligence"))
+print(model.wv["learning"])
+
+💬 Explanation:
+Parameter	Meaning
+sentences	List of tokenized sentences
+vector_size	Embedding dimension (e.g., 50 or 100)
+window		How many words before/after to look at
+sg=0		Means CBOW (if sg=1, it’s Skip-Gram)
+min_count=1	Ignore words appearing fewer than 1 time
+
+
+🔹 9. Interpreting Results
+model.wv.most_similar("intelligence")
+→ Returns top similar words like:
+
+[('artificial', 0.91), ('learning', 0.85), ('future', 0.67)]
+
+model.wv["learning"]
+→ Gives 50-dimensional vector representation (embedding) of the word “learning”.
+
+
+🔹 10. Visualizing Word Embeddings (Optional)
+You can use PCA or t-SNE to plot words in 2D space.
+
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+words = list(model.wv.index_to_key)
+vectors = model.wv[words]
+
+pca = PCA(n_components=2)
+x = pca.fit_transform(vectors)
+
+plt.scatter(x[:,0], x[:,1])
+for i, word in enumerate(words):
+    plt.annotate(word, xy=(x[i,0], x[i,1]))
+plt.show()
+
+You’ll see similar words grouped close together visually!
+
+
+🔹 11. Applications of Word2Vec
+✅ Sentiment analysis
+✅ Chatbots & virtual assistants
+✅ Recommendation systems
+✅ Text similarity & clustering
+✅ Machine translation
+✅ Information retrieval
+
+
+🔹 12. Advantages of CBOW
+Advantage	Description
+Fast		Averages multiple context words
+Efficient	Less computation than Skip-Gram
+Stable		Performs well for frequent words
+
+
+🔹 13. Limitations
+Limitation		Description
+Poor with rare words	Because it focuses on frequent ones
+Ignores word order	Since it’s a “bag” of words
+Static embeddings	Same vector regardless of sentence meaning (unlike BERT)
+
+
+
+-------------------------QNA-------------------------------
+1. What is Word2Vec?
+Word2Vec is a neural network model that learns vector representations of words based on their context.
+It captures semantic relationships between words in a continuous vector space.
+
+2. What are word embeddings?
+They are dense numerical vectors representing words.
+Similar words have similar embeddings in this vector space.
+
+3. What is the difference between CBOW and Skip-Gram?
+CBOW predicts a target word from surrounding context words.
+Skip-Gram does the opposite — predicts context words from a target word.
+
+4. What does “Continuous Bag of Words” mean?
+It treats context words as a “bag” (ignoring order) to predict the target word.
+“Continuous” refers to predicting words in a continuous stream of text.
+
+5. Why do we use embeddings instead of one-hot encoding?
+One-hot vectors are sparse and don’t capture word meaning or similarity.
+Embeddings are dense and preserve semantic relationships between words.
+
+Model
+
+6. What is the input and output of CBOW?
+Input = surrounding context words; Output = target word.
+It uses context to learn how words relate to each other.
+
+7. What is the role of the hidden layer?
+It acts as the embedding layer that stores learned word vectors.
+Weights in this layer become the actual word embeddings.
+
+8. What does the window size parameter control?
+It defines how many words around the target word are considered as context.
+Larger windows capture broader, more semantic relationships.
+
+9. What does sg=0 mean in gensim Word2Vec?
+sg=0 sets the model to use CBOW architecture.
+sg=1 would instead use the Skip-Gram model.
+
+10. What is vector_size in Word2Vec?
+It’s the dimensionality of the word embeddings.
+Higher dimensions capture more nuance but require more data and computation.
+
+Advanced
+
+11. How does Word2Vec learn word relationships?
+It adjusts word vectors so that words appearing in similar contexts get closer in space.
+This is done via training with a prediction task and gradient descent.
+
+12. How can we visualize embeddings?
+Use dimensionality reduction techniques like PCA or t-SNE.
+They project high-dimensional word vectors into 2D or 3D for visualization.
+
+13. What are common applications of Word2Vec?
+Search engines, recommendation systems, sentiment analysis, and machine translation.
+It’s used wherever understanding word meaning or similarity helps.
+
+14. How are CBOW and Skip-Gram trained differently?
+CBOW averages context to predict the target; Skip-Gram predicts each context word separately.
+Skip-Gram works better with small datasets or rare words.
+
+15. What does cosine similarity measure in Word2Vec?
+It measures how similar two word vectors are in direction.
+A higher cosine similarity means the words are semantically related.

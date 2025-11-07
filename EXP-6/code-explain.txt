@@ -1,0 +1,183 @@
+Experiment 6 – Object Detection / Image Classification using Transfer Learning
+File: Assignment_6_MNIST.ipynb
+
+This experiment demonstrates Transfer Learning — reusing the knowledge of a pre-trained CNN model (like VGG16) and applying it to a new dataset (here, MNIST).
+Although MNIST isn’t an object detection dataset, it’s ideal for understanding how transfer learning works.
+
+
+🔹 Step 1: Import Required Libraries
+from tensorflow.keras.datasets import mnist
+from tensorflow.keras.applications import VGG16
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Flatten, Dense, Conv2D
+from tensorflow.keras.utils import to_categorical
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+from tensorflow.keras.optimizers import Adam
+import numpy as np
+
+💬 Explanation:
+mnist → dataset of 70,000 grayscale digit images (0–9).
+VGG16 → pre-trained CNN on ImageNet; we’ll reuse it for our data.
+Sequential → model container (stack of layers).
+Flatten / Dense → convert features into fully connected layers.
+to_categorical → one-hot encodes labels (e.g., 3 → [0,0,0,1,0,0,0,0,0,0]).
+ImageDataGenerator → used for image augmentation (if included).
+Adam → optimizer for training.
+✅ This imports everything you need to preprocess data and apply transfer learning.
+
+
+🔹 Step 2: Load and Preprocess the MNIST Dataset
+(x_train, y_train), (x_test, y_test) = mnist.load_data()
+Loads 60,000 training and 10,000 test images.
+Each image: 28×28 pixels, grayscale.
+Convert to 3-channel images (since VGG16 expects RGB)
+x_train = np.stack((x_train,)*3, axis=-1)
+x_test = np.stack((x_test,)*3, axis=-1)
+
+
+💬 Explanation:
+MNIST is grayscale → single channel.
+VGG16 needs 3 channels (RGB).
+So we duplicate the grayscale channel 3 times → shape becomes (28,28,3).
+Resize images to 32×32 (optional in some code versions)
+Some versions use:
+
+x_train = tf.image.resize(x_train, [32, 32])
+x_test = tf.image.resize(x_test, [32, 32])
+✅ Reason: VGG16 originally takes 224×224×3, but smaller versions (like CIFAR-10 shape 32×32×3) can be used if input resizing is applied consistently.
+
+Normalize pixel values
+x_train = x_train / 255.0
+x_test = x_test / 255.0
+Scales pixel range 0–255 → 0–1 for faster, stable training.
+
+One-hot encode labels
+y_train = to_categorical(y_train, 10)
+y_test = to_categorical(y_test, 10)
+✅ Converts numeric labels (0–9) → 10-length binary vectors.
+
+
+🔹 Step 3: Load Pre-trained Model (VGG16 without top layers)
+base_model = VGG16(weights='imagenet', include_top=False, input_shape=(32, 32, 3))
+
+💬 Explanation:
+Argument		Meaning
+weights='imagenet'	Uses pretrained ImageNet weights
+include_top=False	Removes the final classification layers
+input_shape		Specifies input size (resized MNIST 32×32×3)
+✅ The lower layers of VGG16 will now act as a feature extractor — detecting edges, corners, shapes, etc.
+
+
+🔹 Step 4: Freeze the Base Layers
+for layer in base_model.layers:
+    layer.trainable = False
+
+💬 Explanation:
+Prevents updating the weights of VGG16’s convolutional layers.
+We’ll only train the new layers we add (on top).
+✅ This is feature extraction mode — uses old knowledge, learns new classification logic.
+
+
+🔹 Step 5: Build the New Model
+model = Sequential()
+model.add(base_model)
+model.add(Flatten())
+model.add(Dense(128, activation='relu'))
+model.add(Dense(10, activation='softmax'))
+
+💬 Explanation:
+Layer			Function
+base_model		Pretrained VGG16 (frozen feature extractor)
+Flatten()		Converts 3D features to 1D
+Dense(128, relu)	Hidden layer that learns MNIST-specific features
+Dense(10, softmax)	Output layer for 10 digit classes
+
+✅ Softmax gives class probabilities that sum to 1 (e.g., [0.01, 0.97, 0.02, ...]).
+
+🔹 Step 6: Compile the Model
+model.compile(optimizer=Adam(),
+              loss='categorical_crossentropy',
+              metrics=['accuracy'])
+
+💬 Explanation:
+Optimizer: Adam → fast and adaptive.
+Loss: categorical_crossentropy → multi-class classification.
+Metric: accuracy → performance indicator.
+✅ Prepares model for training.
+
+🔹 Step 7: Train the Model
+history = model.fit(
+    x_train, y_train,
+    epochs=5,
+    batch_size=64,
+    validation_data=(x_test, y_test)
+)
+
+💬 Explanation:
+Trains for 5 epochs, batch size 64.
+Validation on test data each epoch.
+history stores loss/accuracy trends for plotting.
+💡 Expected Training Pattern:
+Accuracy quickly rises to 95%+ within a few epochs (transfer learning helps).
+Loss steadily decreases.
+
+
+🔹 Step 8: Evaluate Model Performance
+loss, acc = model.evaluate(x_test, y_test)
+print(f"Test Accuracy: {acc:.4f}")
+✅ Expected accuracy range: 96–98%
+If transfer learning is working well, even with few epochs, accuracy is high because VGG16’s convolution layers already know useful visual features.
+
+
+🔹 Step 9: Plot Training Graphs
+import matplotlib.pyplot as plt
+
+plt.plot(history.history['accuracy'], label='Train Accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+plt.xlabel('Epochs')
+plt.ylabel('Accuracy')
+plt.legend()
+plt.title('Training vs Validation Accuracy')
+plt.show()
+
+💬 Explanation:
+Visualizes accuracy improvement per epoch.
+Ideally, both curves rise together → good generalization.
+If train accuracy keeps increasing but validation drops → overfitting.
+
+
+🔹 Step 10: Predict a Sample Image (Optional)
+import numpy as np
+index = np.random.randint(0, len(x_test))
+prediction = model.predict(x_test[index].reshape(1, 32, 32, 3))
+predicted_class = np.argmax(prediction)
+print("Predicted Digit:", predicted_class)
+
+💬 Explanation:
+Selects a random test image.
+Model predicts which digit it is.
+argmax() finds the index of the highest probability.
+✅ Example output:
+Predicted Digit: 7
+
+🎯 Expected Results Summary
+Metric			Typical Value
+Training Accuracy	97–99%
+Validation Accuracy	96–98%
+Loss			< 0.1
+Test Accuracy		~97%
+
+✅ Very high accuracy even with few epochs — proof that Transfer Learning accelerates training.
+
+🧠 Common Viva Questions
+Question					Short Answer
+What is Transfer Learning?			Using a pre-trained model on a new dataset.
+Which model was used here?			VGG16 pretrained on ImageNet.
+Why did we freeze layers?			To keep learned features unchanged.
+What dataset was used?				MNIST handwritten digits.
+Why convert grayscale to RGB?			Because VGG16 expects 3-channel input.
+What loss function was used?			Categorical Crossentropy.
+What optimizer was used?			Adam.
+What is the output layer’s activation?		Softmax.
+What was the achieved accuracy?			~97–98%.
+What is an advantage of Transfer Learning?	Saves training time and improves accuracy.

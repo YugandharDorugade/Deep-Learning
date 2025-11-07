@@ -1,0 +1,246 @@
+Experiment 4: Anomaly Detection using Autoencoder
+Dataset → ECG Dataset
+Objective → Detect abnormal heartbeats (anomalies)
+
+
+🔹 Step 1: Import Required Libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from tensorflow.keras.models import Model
+from tensorflow.keras.layers import Input, Dense
+from tensorflow.keras import regularizers
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+
+💬 Explanation:
+numpy / pandas → for handling data and numerical arrays.
+matplotlib → for graphs (to visualize loss or reconstruction errors).
+tensorflow.keras → to build the Autoencoder model.
+regularizers → helps avoid overfitting.
+StandardScaler → standardizes data (mean=0, variance=1).
+train_test_split → splits data into training and testing sets.
+✅ In real-world terms:
+You’re using tools to read ECG signals → prepare them → train a neural network → detect irregular heartbeats.
+
+
+🔹 Step 2: Load the Dataset
+data = pd.read_csv('ecg.csv')
+data.head()
+
+💬 Explanation:
+Reads the ECG dataset (ecg.csv) — typically has:
+A column of ECG signal values (like amplitude readings)
+A label (0 = normal, 1 = abnormal)
+Example (simplified):
+ecg_value	class
+0.22		0
+0.35		0
+-0.10		1
+
+
+🔹 Step 3: Separate Features and Labels
+X = data.drop(['class'], axis=1)
+y = data['class']
+
+💬 Explanation:
+X → contains ECG signal readings (input features).
+y → contains the labels (normal vs abnormal).
+We’ll train the Autoencoder only on normal data (y = 0).
+
+
+🔹 Step 4: Normalize the Data
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+💬 Explanation:
+ECG readings can have varying ranges.
+Normalizing ensures every input feature has mean = 0 and std = 1 → helps model train stably.
+📊 Example:
+Before scaling → [0.2, 0.8, 0.9, 1.2]
+After scaling → [-1.1, 0.2, 0.5, 1.1]
+
+
+🔹 Step 5: Train-Test Split
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.2, random_state=42)
+
+💬 Explanation:
+80% → training (normal samples to learn pattern)
+20% → testing (mix of normal & abnormal samples to check detection)
+random_state = 42 ensures reproducibility (same random split each run)
+
+
+🔹 Step 6: Select Only Normal Data for Training
+X_train_normal = X_train[y_train == 0]
+
+💬 Explanation:
+Autoencoder learns only from normal ECG signals.
+Later, if abnormal data is given → it won’t reconstruct well → high error = anomaly.
+
+
+🔹 Step 7: Define Autoencoder Architecture
+input_dim = X_train_normal.shape[1]
+input_layer = Input(shape=(input_dim,))
+
+encoded = Dense(32, activation='relu')(input_layer)
+encoded = Dense(16, activation='relu')(encoded)
+encoded = Dense(8, activation='relu')(encoded)
+
+decoded = Dense(16, activation='relu')(encoded)
+decoded = Dense(32, activation='relu')(decoded)
+decoded = Dense(input_dim, activation='sigmoid')(decoded)
+
+autoencoder = Model(inputs=input_layer, outputs=decoded)
+autoencoder.compile(optimizer='adam', loss='mse')
+autoencoder.summary()
+
+💬 Explanation (Layer by Layer):
+Layer	Type	Units	Role
+Input	—	—	ECG data input
+Dense(32)	Encoder	Compress info slightly	
+Dense(16)	Encoder	Further compress	
+Dense(8)	Bottleneck	Smallest feature rep.	
+Dense(16)	Decoder	Start reconstructing	
+Dense(32)	Decoder	Expand features	
+Dense(input_dim)	Output	Try to rebuild input	
+
+Activation: ReLU → good for non-linear features
+Sigmoid: output between 0–1
+Loss: Mean Squared Error → measures how different reconstructed signal is from original
+💡 Idea: Model should reconstruct normal ECGs well, and abnormal ECGs poorly.
+
+
+🔹 Step 8: Train the Model
+history = autoencoder.fit(
+    X_train_normal, X_train_normal,
+    epochs=50,
+    batch_size=32,
+    validation_split=0.1,
+    verbose=1
+)
+
+💬 Explanation:
+Input = Output (since it’s an autoencoder).
+epochs=50 → number of training cycles.
+batch_size=32 → 32 samples per weight update.
+validation_split=0.1 → 10% of normal data used for validation.
+During training → loss should gradually decrease as the model learns to reconstruct normal ECG patterns.
+
+
+🔹 Step 9: Evaluate & Visualize Training
+plt.plot(history.history['loss'], label='Train Loss')
+plt.plot(history.history['val_loss'], label='Validation Loss')
+plt.legend()
+plt.title('Model Loss')
+plt.xlabel('Epochs')
+plt.ylabel('MSE Loss')
+plt.show()
+
+💬 Explanation:
+Helps verify if model is learning properly.
+Both training and validation loss should decrease smoothly.
+If validation loss increases → overfitting.
+
+
+🔹 Step 10: Make Predictions
+X_test_pred = autoencoder.predict(X_test)
+mse = np.mean(np.power(X_test - X_test_pred, 2), axis=1)
+
+
+🔹 Step 11: Set Threshold for Anomaly Detection
+threshold = np.percentile(mse, 95)
+print("Reconstruction error threshold:", threshold)
+
+💬 Explanation:
+95th percentile → only top 5% highest errors treated as anomalies.
+If a sample’s reconstruction error > threshold → it’s an anomaly.
+
+
+🔹 Step 12: Classify Anomalies
+y_pred = [1 if e > threshold else 0 for e in mse]
+
+💬 Explanation:
+1 → Anomalous (abnormal ECG)
+0 → Normal
+Then you can compare these predictions to actual labels (y_test).
+
+
+🔹 Step 13: Evaluate Results
+from sklearn.metrics import classification_report, confusion_matrix
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred))
+
+💬 Explanation:
+Confusion Matrix → counts of TP, FP, TN, FN.
+Classification Report → gives:
+Precision: correctness of positive predictions
+Recall: how many actual positives were caught
+F1-score: balance between precision & recall
+Accuracy: overall correctness
+
+🔹 Step 14: Visualizing Reconstruction Error
+plt.hist(mse[y_test == 0], bins=50, alpha=0.6, label='Normal')
+plt.hist(mse[y_test == 1], bins=50, alpha=0.6, label='Anomaly')
+plt.axvline(threshold, color='r', linestyle='--', label='Threshold')
+plt.legend()
+plt.xlabel('Reconstruction error')
+plt.ylabel('Count')
+plt.title('Error distribution for Normal vs Anomaly')
+plt.show()
+
+💬 Explanation:
+Shows histogram of reconstruction errors.
+Normal data → low error
+Anomalies → high error
+The red vertical line = threshold line.
+✅ Visual proof that model separates normal and abnormal ECG patterns.
+
+🎯 Expected Results
+Metric	Expected Range
+Train loss	~0.01–0.05
+Validation loss	Similar to train
+Test Accuracy	90–95% (depends on dataset)
+F1-score	0.85–0.9
+
+
+
+------------------------QNA----------------------------
+1. What is an Autoencoder?
+An Autoencoder is a neural network that learns to copy its input to its output by compressing and reconstructing data.
+It captures the most important patterns or features in the data.
+
+2. Why do we use only normal data for training?
+Because we want the model to learn what “normal” looks like.
+When it sees abnormal data later, it can’t reconstruct it well — revealing anomalies.
+
+3. What is reconstruction error?
+It’s the difference between the input and the output reconstructed by the Autoencoder.
+A large error means the model failed to reproduce the input (likely an anomaly).
+
+4. Why use Mean Squared Error as loss?
+MSE measures how far the reconstructed values are from the original ones.
+It’s simple, smooth, and penalizes large errors more strongly.
+
+5. What is the bottleneck layer?
+It’s the smallest (most compressed) hidden layer in the network.
+It forces the model to learn compact, essential features of the input.
+
+6. Why use sigmoid at the output?
+Sigmoid bounds the output between 0 and 1.
+It’s useful when input data is normalized or represents probabilities.
+
+7. How do we decide the threshold?
+We analyze the reconstruction error on normal validation data.
+A common rule is: threshold = mean(error) + k × standard deviation.
+
+8. What is the difference between encoder and decoder?
+The encoder compresses the input into a smaller representation.
+The decoder expands that representation back to reconstruct the input.
+
+9. Why is this method unsupervised?
+It doesn’t require labeled normal/anomalous data.
+The model learns only by minimizing the reconstruction loss on inputs.
+
+10. What are real-life uses of anomaly detection?
+Fraud detection, equipment failure prediction, and network intrusion detection.
+Also used in healthcare (disease spotting) and manufacturing quality control.

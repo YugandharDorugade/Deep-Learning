@@ -1,0 +1,196 @@
+Experiment 2 (Part 1): MNIST Feedforward Neural Network
+File: Assignment_2_3_MNIST.ipynb
+🔹 1. Importing the Required Libraries
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Flatten
+from tensorflow.keras.datasets import mnist
+from tensorflow.keras.utils import to_categorical
+
+💬 Explanation:
+Sequential → Used to create a linear stack of layers (Input → Hidden → Output).
+Dense → Fully connected layer where every neuron connects to the next layer.
+Flatten → Converts 2D image (28x28 pixels) into 1D vector (784 values).
+mnist → Built-in dataset in Keras (handwritten digits).
+to_categorical → Converts numeric labels (0–9) into one-hot encoded format (for classification).
+
+🧩 Example:
+Label 3 → [0, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+
+
+🔹 2. Loading the Dataset
+(x_train, y_train), (x_test, y_test) = mnist.load_data()
+
+💬 Explanation:
+The dataset automatically downloads and splits into:
+x_train → 60,000 training images
+y_train → 60,000 corresponding labels
+x_test → 10,000 testing images
+y_test → 10,000 corresponding labels
+Each image = 28×28 grayscale (values 0–255).
+
+
+🔹 3. Normalizing the Data
+x_train = x_train / 255.0
+x_test = x_test / 255.0
+
+💬 Explanation:
+Pixel values range from 0–255 (brightness).
+Dividing by 255 scales them between 0 and 1, which helps the neural network train faster and more accurately.
+💡 Analogy: Scaling is like converting all exam scores to a 0–1 range before comparing.
+
+
+🔹 4. Flattening the Data
+x_train = x_train.reshape((x_train.shape[0], 28*28))
+x_test = x_test.reshape((x_test.shape[0], 28*28))
+
+💬 Explanation:
+Neural networks take 1D input vectors, not 2D images.
+28×28 = 784 → each image becomes a 1D vector of 784 numbers.
+So shape changes from (60000, 28, 28) → (60000, 784)
+
+
+🔹 5. One-Hot Encoding the Labels
+y_train = to_categorical(y_train)
+y_test = to_categorical(y_test)
+
+💬 Explanation:
+Converts class labels like 5 → [0,0,0,0,0,1,0,0,0,0]
+Required because the output layer uses Softmax activation, which expects vectors for multi-class classification.
+
+
+🔹 6. Building the Model
+model = Sequential()
+model.add(Dense(128, activation='relu', input_shape=(784,)))
+model.add(Dense(64, activation='relu'))
+model.add(Dense(10, activation='softmax'))
+
+💬 Explanation:
+This defines the structure of your neural network.
+Layer	Type	Units	Activation	Purpose
+1	Dense	128	ReLU	Hidden layer to learn features
+2	Dense	64	ReLU	Another hidden layer
+3	Dense	10	Softmax	Output layer (10 classes for digits 0–9)
+
+input_shape=(784,) → Each input image has 784 features.
+ReLU (Rectified Linear Unit) → Faster and avoids vanishing gradients.
+Softmax → Converts final outputs into probabilities (sum = 1).
+
+
+🔹 7. Compiling the Model
+model.compile(optimizer='sgd', loss='categorical_crossentropy', metrics=['accuracy'])
+
+💬 Explanation:
+optimizer='sgd' → Stochastic Gradient Descent (slow but stable).
+loss='categorical_crossentropy' → Common loss for multi-class classification.
+metrics=['accuracy'] → Tracks how many predictions are correct.
+
+💡 Analogy:
+Think of this step like setting exam rules: how to measure marks (loss), how to grade (accuracy), and how to study (optimizer).
+
+
+🔹 8. Training the Model
+history = model.fit(x_train, y_train, epochs=10, batch_size=128, validation_split=0.2)
+
+💬 Explanation:
+epochs=10 → The model goes through the entire training data 10 times.
+batch_size=128 → Updates weights after every 128 samples.
+validation_split=0.2 → 20% of training data is used to check progress (not for training).
+history → Stores loss & accuracy for each epoch (used for plotting).
+
+
+🔹 9. Evaluating the Model
+test_loss, test_acc = model.evaluate(x_test, y_test)
+print('Test accuracy:', test_acc)
+
+💬 Explanation:
+Evaluates model performance on unseen test data.
+Outputs:
+test_loss → final error on test set
+test_acc → final accuracy (e.g., 0.97 → 97%)
+✅ Good models on MNIST achieve around 96–98% accuracy.
+
+
+🔹 10. Plotting the Training Curves
+import matplotlib.pyplot as plt
+plt.plot(history.history['accuracy'], label='Train Accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+plt.xlabel('Epochs')
+plt.ylabel('Accuracy')
+plt.legend()
+plt.show()
+
+💬 Explanation:
+Plots how accuracy changes over epochs for both training and validation.
+Helps detect overfitting (if training accuracy keeps rising but validation accuracy drops).
+
+
+🔹 11. Classification Report (Optional)
+If added:
+from sklearn.metrics import classification_report
+y_pred = model.predict(x_test)
+y_pred_classes = y_pred.argmax(axis=1)
+y_true = y_test.argmax(axis=1)
+print(classification_report(y_true, y_pred_classes))
+
+💬 Explanation:
+argmax() → Converts one-hot vector back to class number.
+classification_report() → Shows precision, recall, F1-score per class.
+
+🧩 Understanding the Model Internally
+Each epoch:
+Takes small batches of 128 images.
+Predicts outputs → compares with true labels → calculates error (loss).
+Adjusts weights to minimize loss.
+Repeats for all epochs → improves accuracy.
+After training:
+The model can recognize handwritten digits by learned patterns (edges, curves, loops).
+
+🎯 Typical Output Summary
+Metric			Expected Value
+Training Accuracy	~98%
+Validation Accuracy	~97%
+Test Accuracy		~96–98%
+Loss (lower = better)	< 0.1
+
+
+
+---------------------QNA-------------
+1. What is the MNIST dataset?
+A collection of 70,000 handwritten digit images (0–9).
+Used to train and test image classification models.
+
+2. Why do we normalize input images?
+To scale pixel values (0–255) into a small range (0–1).
+This helps the model train faster and more accurately.
+
+3. Why do we flatten the image?
+To convert a 2D image (28×28) into a 1D vector (784 values).
+Neural networks need 1D input for dense layers.
+
+4. Why use ReLU in hidden layers?
+It adds non-linearity and prevents the vanishing gradient problem.
+This helps the model learn complex patterns efficiently.
+
+5. Why use Softmax in output layer?
+It converts raw outputs into probability values (sum = 1).
+The highest probability indicates the predicted class.
+
+6. What is categorical cross-entropy?
+A loss function comparing predicted probabilities with true one-hot labels.
+It penalizes the model more when the correct class has low probability.
+
+7. What is the role of optimizer in training?
+It adjusts model weights to minimize the loss.
+Common examples: SGD, Adam, RMSprop.
+
+8. How does accuracy improve over epochs?
+With each epoch, the model sees data again and updates weights.
+This gradually reduces loss and increases accuracy.
+
+9. What does validation_split mean?
+It reserves part of training data (e.g., 20%) for validation.
+Used to check model performance on unseen data during training.
+
+10. How to detect overfitting using accuracy plots?
+When training accuracy keeps increasing but validation accuracy stops improving or drops.
+It means the model is memorizing training data instead of generalizing.
